@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard Pemain MLBB Indonesia</title>
+<meta name="claude:search" content="Dashboard analitik bergaya Power BI berisi 3.000 data simulasi pemain Mobile Legends (MLBB) di Indonesia. Pengunjung melihat KPI dan chart rank, role, gender, provinsi, hero, win rate, dan tren tahun mulai main, lalu memfilter dengan slicer. Tampilan hitam putih bergaya high tech dengan chart balok nila. Mirip dashboard Power BI atau Tableau.">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--card:#fff;--line:#e4e4e7;--ink:#000;--mut:#62626b;--kbg:#000;--kfg:#fff;--ac:#4f46e5;--s2:#000;--gr:#efeff2;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#0c0c0e;--line:#26262b;--ink:#fff;--mut:#9a9aa5;--kbg:#fff;--kfg:#000;--ac:#818cf8;--s2:#e4e4e7;--gr:#1c1c21;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#0c0c0e;--line:#26262b;--ink:#fff;--mut:#9a9aa5;--kbg:#fff;--kfg:#000;--ac:#818cf8;--s2:#e4e4e7;--gr:#1c1c21;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:1280px;margin:0 auto;padding:16px;font-variant-numeric:tabular-nums}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+h1{font-size:22px;font-weight:650;letter-spacing:-.02em}
+header p,.g p{color:var(--mut);font-size:12px}
+button,select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.f{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.f label{display:flex;align-items:center;gap:6px;color:var(--mut)}
+.k{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kp{background:var(--kbg);color:var(--kfg);border-radius:6px;padding:14px 16px}
+.kp span{display:block;font-size:12px;opacity:.7}
+.kp b{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.g{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:12px}
+.g>div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0}
+.a{grid-column:span 8}.b,.c{grid-column:span 4}
+h3{font-size:13px;font-weight:600}
+.g p{margin-bottom:10px}
+.cv{position:relative;height:230px}
+footer{margin-top:14px;color:var(--mut);font-size:12px}
+@media(max-width:820px){.g>div{grid-column:span 12}.k{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Pemain MLBB Indonesia</h1><p>3.000 pemain simulasi: profil, rank, dan kebiasaan main.</p></div>
+<button id="th">Ganti tema</button>
+</header>
+<div class="f">
+<label>Gender <select id="sg"></select></label>
+<label>Role <select id="sr"></select></label>
+<label>Rank <select id="sk"></select></label>
+</div>
+<section class="k">
+<div class="kp"><span>Total pemain</span><b id="k1"></b></div>
+<div class="kp"><span>Jam main per minggu</span><b id="k2"></b></div>
+<div class="kp"><span>Win rate rata-rata</span><b id="k3"></b></div>
+<div class="kp"><span>Total match rata-rata</span><b id="k4"></b></div>
+<div class="kp"><span>Mythic ke atas</span><b id="k5"></b></div>
+<div class="kp"><span>Pemain perempuan</span><b id="k6"></b></div>
+</section>
+<section class="g">
+<div class="a"><h3>Sebaran rank</h3><p>Jumlah pemain per tier. Immortal mencakup 100 sampai 300 bintang.</p><div class="cv"><canvas id="c1"></canvas></div></div>
+<div class="b"><h3>Sebaran role</h3><p>Jumlah pemain per role.</p><div class="cv"><canvas id="c2"></canvas></div></div>
+<div class="c"><h3>Role menurut gender</h3><p>Persen di dalam masing-masing gender.</p><div class="cv"><canvas id="c3"></canvas></div></div>
+<div class="c"><h3>Provinsi terbanyak</h3><p>Delapan teratas.</p><div class="cv"><canvas id="c4"></canvas></div></div>
+<div class="c"><h3>Hero andalan</h3><p>Delapan teratas.</p><div class="cv"><canvas id="c5"></canvas></div></div>
+<div class="c"><h3>Jam main dan win rate</h3><p>Sumbu x jam per minggu, sumbu y win rate (%).</p><div class="cv"><canvas id="c6"></canvas></div></div>
+<div class="c"><h3>Pemain per tahun mulai main</h3><p>Dihitung sejak 2016.</p><div class="cv"><canvas id="c7"></canvas></div></div>
+<div class="c"><h3>Rata-rata rank per umur</h3><p>Skor 1 (Warrior) sampai 10 (Immortal).</p><div class="cv"><canvas id="c8"></canvas></div></div>
+</section>
+<footer>Data simulasi dengan seed tetap, bukan data resmi. Bobot pick rate hero mengacu pada tracker ranked Mythic Desember 2026, dengan perkiraan untuk hero yang tidak tercatat.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const R=['Warrior','Elite','Master','Grandmaster','Epic','Legend','Mythic','Mythical Honor','Mythical Glory','Mythic Immortal'],
+RS=['Warrior','Elite','Master','Grandmaster','Epic','Legend','Mythic','Honor','Glory','Immortal'],
+RW=[1,1.5,3,2,28,26,22,6,4,2.5],RY=[1,2,3,1.5,38,34,14,3,1,.5],
+ROLES=['EXP','Gold','Roam','Jungle','Mid','Flex'],
+RM=[17,18,18,19,15,13],RF=[3,6,52,5,26,8],
+PV=[['Jawa Barat',18],['Jawa Timur',14],['DKI Jakarta',11],['Jawa Tengah',11],['Sumatera Utara',7],['Banten',6],['Sulawesi Selatan',5],['Sumatera Selatan',4],['Lampung',3],['Bali',3],['DI Yogyakarta',3],['Kalimantan Selatan',3],['Riau',3],['Lainnya',9]],
+YW=[2,5,9,14,17,16,13,10,8,4,2],
+H={EXP:[['Sun',1.8],['Belerick',1.4],['Guinevere',1],['Yu Zhong',.8],['Paquito',.8],['Lukas',.6],['Aldous',.6],['Chou',.5],['Minsitthar',.5],['Aulus',.4],['Dyrroth',.35]],Gold:[['Hanabi',2.9],['Obsidia',1.9],['Bruno',.8],['Beatrix',.8],['Claude',.7],['Irithel',.45],['Melissa',.4],['Brody',.4],['Miya',.4],['Natan',.35],['Granger',.3]],Roam:[['Saber',1.3],['Carmilla',1.3],['Floryn',1],['Minotaur',1],['Rafaela',.7],['Angela',.6],['Estes',.55],['Tigreal',.5],['Atlas',.45],['Khufra',.4],['Diggie',.2]],Jungle:[['Nolan',1.4],['Hilda',.8],['Gusion',.8],['Lancelot',.8],['Hayabusa',.5],['Ling',.5],['Fanny',.4],['Alucard',.35],['Natalia',.3],['Karina',.3]],Mid:[['Eudora',1.8],['Valir',1.4],['Kagura',.8],['Kadita',.8],['Pharsa',.7],['Zhask',.5],['Nana',.5],['Lunox',.5],['Cecilion',.5],['Harley',.4],['Yve',.2]]},
+AN={EXP:['Dyrroth'],Gold:['Hanabi','Miya'],Roam:['Saber'],Jungle:['Alucard'],Mid:['Nana']},
+HF=[['Angela',3],['Estes',2.5],['Floryn',2.5],['Rafaela',1],['Carmilla',.8],['Diggie',.6]];
+let s=20261210;
+const r=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
+g=()=>{let u=0;for(let i=0;i<6;i++)u+=r();return(u-3)/.707},
+pick=(a,w)=>{let x=r()*w.reduce((p,c)=>p+c,0);for(let i=0;i<a.length;i++){x-=w[i];if(x<0)return a[i]}return a[a.length-1]},
+ids=R.map((_,i)=>i),ys=YW.map((_,i)=>2016+i),hk=Object.keys(H),
+hz=a=>pick(a.map(x=>x[0]),a.map(x=>x[1])),HB=[2.5,3,4,4.5,6,8,11,14,17],
+pk=(f,y,ro)=>{const q=ro=='Flex'?hk[Math.floor(r()*5)]:ro;if(f&&q=='Roam'&&r()<.75)return hz(HF);if(y&&r()<.55)return pick(AN[q],AN[q].map(()=>1));return hz(H[q])},D=[];
+for(let i=0;i<3000;i++){
+  const f=r()<.08,role=pick(ROLES,f?RF:RM),yr=pick(ys,YW),age=Math.min(38,Math.max(14,2036-yr,Math.round(14-Math.log(1-r())*5.5))),yg=age<17,rk=pick(ids,yg?RY:RW),
+  hrs=rk==9?Math.min(60,Math.max(14,Math.round(28*Math.exp(g()*.3)))):Math.max(1,Math.min(22,Math.round(HB[rk]*Math.exp(g()*.3))));
+  D.push({g:f?'Perempuan':'Laki-laki',role,rk,yr,hrs,
+    age,
+    wr:Math.max(38,Math.min(72,+(45+rk*.9+g()*3.5).toFixed(1))),
+    mt:Math.round((2026.9-yr)*52*hrs*(1.2+r()*1.6)+100),
+    pv:pick(PV.map(p=>p[0]),PV.map(p=>p[1])),
+    hero:pk(f,yg,role)});
+}
+const $=i=>document.getElementById(i),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim(),C={};
+const fill=(id,a)=>{$(id).innerHTML=['Semua',...a].map(x=>'<option>'+x+'</option>').join('')};
+fill('sg',['Laki-laki','Perempuan']);fill('sr',ROLES);fill('sk',R);
+const bar=(d,c)=>({data:d,backgroundColor:c,borderRadius:3,maxBarThickness:26});
+function mk(id,type,data,o={}){
+  if(C[id])C[id].destroy();
+  const t=css('--mut'),gr=css('--gr'),ax=x=>({ticks:{color:t,font:{size:10}},grid:{color:gr},border:{display:false},...x});
+  C[id]=new Chart($(id),{type,data,options:{indexAxis:o.h?'y':'x',responsive:true,maintainAspectRatio:false,animation:{duration:350},plugins:{legend:{display:!!o.l,labels:{color:t,boxWidth:8,font:{size:10}}}},scales:{x:ax(o.x),y:ax(o.y)}}});
+}
+function render(){
+  const ac=css('--ac'),s2=css('--s2'),gv=$('sg').value,rv=$('sr').value,kv=$('sk').value,
+  F=D.filter(d=>(gv=='Semua'||d.g==gv)&&(rv=='Semua'||d.role==rv)&&(kv=='Semua'||R[d.rk]==kv)),n=F.length||1,
+  av=k=>F.reduce((p,d)=>p+d[k],0)/n,set=(i,v)=>{$(i).textContent=v};
+  set('k1',F.length.toLocaleString('id-ID'));
+  set('k2',av('hrs').toFixed(1)+' jam');
+  set('k3',av('wr').toFixed(1)+'%');
+  set('k4',Math.round(av('mt')).toLocaleString('id-ID'));
+  set('k5',(F.filter(d=>d.rk>5).length/n*100).toFixed(1)+'%');
+  set('k6',(F.filter(d=>d.g=='Perempuan').length/n*100).toFixed(1)+'%');
+  mk('c1','bar',{labels:RS,datasets:[bar(R.map((_,i)=>F.filter(d=>d.rk===i).length),ac)]});
+  mk('c2','bar',{labels:ROLES,datasets:[bar(ROLES.map(x=>F.filter(d=>d.role===x).length),ac)]});
+  const gp=q=>{const a=F.filter(d=>d.g===q),m=a.length||1;return ROLES.map(x=>+(a.filter(d=>d.role===x).length/m*100).toFixed(1))};
+  mk('c3','bar',{labels:ROLES,datasets:[{label:'Laki-laki',...bar(gp('Laki-laki'),ac)},{label:'Perempuan',...bar(gp('Perempuan'),s2)}]},{l:1});
+  const top=(k,m)=>{const o={};F.forEach(d=>{o[d[k]]=(o[d[k]]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,m)},
+  tb=(id,k)=>{const t=top(k,8);mk(id,'bar',{labels:t.map(x=>x[0]),datasets:[bar(t.map(x=>x[1]),ac)]},{h:1})};
+  tb('c4','pv');tb('c5','hero');
+  mk('c6','scatter',{datasets:[{data:F.map(d=>({x:d.hrs,y:d.wr})),backgroundColor:ac+'77',pointRadius:2}]});
+  const yl=[...Array(11)].map((_,i)=>2016+i);
+  mk('c7','line',{labels:yl,datasets:[{data:yl.map(y=>F.filter(d=>d.yr===y).length),borderColor:ac,backgroundColor:ac+'22',fill:true,tension:.35,pointRadius:3,pointBackgroundColor:ac}]});
+  const ag=[[0,16],[17,20],[21,24],[25,29],[30,99]];
+  mk('c8','bar',{labels:['<17','17–20','21–24','25–29','30+'],datasets:[bar(ag.map(([a,b])=>{const q=F.filter(d=>d.age>=a&&d.age<=b);return +(q.reduce((p,d)=>p+d.rk+1,0)/(q.length||1)).toFixed(2)}),ac)]},{y:{min:0,max:10}});
+}
+['sg','sr','sk'].forEach(i=>{$(i).onchange=render});
+const root=document.documentElement,isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+$('th').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';render()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+render();
+</script>
+</body>
+</html>
